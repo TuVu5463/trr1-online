@@ -1,0 +1,4 @@
+const ranksInfo=[['Đồng','bronze',0,'#b48163'],['Bạc','silver',1000,'#9babc4'],['Vàng','gold',1200,'#d5a13b'],['Bạch kim','platinum',1400,'#9baedb'],['Kim cương','diamond',1600,'#56b5ee'],['Cao thủ','conqueror',1800,'#d0a24c'],['Thách đấu','glorious-ruler',2000,'#e097ca']];
+function tier(elo){return ranksInfo.slice().reverse().find(r=>Number(elo)>=r[2])||ranksInfo[0]}
+function badge(elo,size=''){const r=tier(elo),url='https://rovmeta.com/_next/image?q=75&url=%2Franks%2F'+r[1]+'.webp&w=3840';return `<span class="rank-icon ${size}" style="--rank-color:${r[3]}" role="img" aria-label="${r[0]}"><span class="rank-fallback">✦</span><img src="${url}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`}
+document.addEventListener('error',e=>{if(e.target.matches?.('.rank-icon img'))e.target.hidden=true},true);
