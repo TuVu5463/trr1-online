@@ -20,9 +20,9 @@ begin
  s=public.quiz_action('join'); if s->>'phase'<>'active' then raise exception 'B not matched';end if;
  mid=(s->>'match')::uuid;
  if s?'answer_key' or s?'opponent_answers' or s?'score' then raise exception 'Answers leaked';end if;
- if exists(select 1 from generate_series(1,5) g(c) where (select count(*) from quiz_private.questions k join quiz_private.matches m on k.id=any(m.ids) where m.id=mid and k.chapter=g.c)<>2) then raise exception 'Invalid chapter balance';end if;
+ if exists(select 1 from generate_series(1,5) g(c) where (select count(*) from quiz_private.questions k join quiz_private.matches m on k.id=any(m.ids) where m.id=mid and k.chapter=g.c)<>6) then raise exception 'Invalid chapter balance';end if;
  -- Skip 3-second countdown in test only.
- update quiz_private.matches set starts_at=clock_timestamp()-interval '1 second',deadline=clock_timestamp()+interval '299 seconds' where id=mid;
+ update quiz_private.matches set starts_at=clock_timestamp()-interval '1 second',deadline=clock_timestamp()+interval '1199 seconds' where id=mid;
  select elo into old_a from quiz_private.profiles where id=a; select elo into old_b from quiz_private.profiles where id=b;
  perform set_config('request.jwt.claim.sub',a::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated')::text,true);
  r=public.quiz_action('state');if r->'ids' is distinct from s->'ids' then raise exception 'Different question sets';end if;
@@ -41,12 +41,12 @@ begin
  perform public.quiz_action('submit',jsonb_build_object('match',mid));
  if x<>(select elo from quiz_private.profiles where id=b) then raise exception 'Double Elo';end if;
  if (select sum(elo) from quiz_private.profiles where id in(a,b))<>old_a+old_b then raise exception 'Elo is not zero-sum';end if;
- raise notice 'PASS: queue, 2 per chapter, same exam, no early key, answer lock, elapsed tie-break, single Elo update';
+ raise notice 'PASS: queue, 6 per chapter, same exam, no early key, answer lock, elapsed tie-break, single Elo update';
  -- Next match: timeout finalizes even without explicit submit.
  perform public.quiz_action('join');
  perform set_config('request.jwt.claim.sub',a::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated')::text,true);
  r=public.quiz_action('join');mid=(r->>'match')::uuid;
- update quiz_private.matches set starts_at=clock_timestamp()-interval '301 seconds',deadline=clock_timestamp()-interval '1 second' where id=mid;
+ update quiz_private.matches set starts_at=clock_timestamp()-interval '1201 seconds',deadline=clock_timestamp()-interval '1 second' where id=mid;
  r=public.quiz_action('state');if r->>'phase'<>'finished' or r->>'reason'<>'timeout' or r->>'outcome'<>'draw' then raise exception 'Timeout not settled';end if;
  raise notice 'PASS: timeout and draw. ROLLBACK below removes all test changes.';
 end $$;

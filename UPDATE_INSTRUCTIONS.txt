@@ -1,0 +1,16 @@
+TRR1 Arena update: 30 questions / 20 minutes
+
+Extract this ZIP into the root of your existing local Git repository.
+It contains only updated files; site/config.js is intentionally NOT included.
+Keep your existing site/config.js with your Supabase Project URL and Publishable Key.
+
+For an existing Supabase database: run supabase/05_upgrade_arena_30_questions_20_minutes.sql once before deploying the new frontend.
+The migration refuses to run if there is an active match or a non-empty queue.
+Do not rerun 01_schema.sql or 02_questions.sql on an existing database.
+
+Then commit and push to the branch connected to Vercel (your screenshot showed master):
+git add .
+git commit -m "Upgrade online arena to 30 questions and 20 minutes"
+git push origin master
+
+Vercel should redeploy automatically.

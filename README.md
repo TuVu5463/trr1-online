@@ -1,3 +1,5 @@
+> **Bản V2.2:** Luật thi đấu online đã nâng lên 30 câu / 20 phút. Nếu đã có Supabase từ V2, chạy migration `supabase/05_upgrade_arena_30_questions_20_minutes.sql` một lần; không chạy lại SQL khởi tạo.
+
 # TRR1 Online — triển khai miễn phí với Supabase + Vercel
 
 Bản MVP dùng ngân hàng câu hỏi của `TRR1_Quiz.html` đã làm từ PDF của bạn. Không cần Node.js, npm, Docker, VPS hoặc WebSocket server riêng. Vercel phục vụ website tĩnh; Supabase Auth và PostgreSQL thực hiện backend. Các lệnh bên dưới dành cho Windows / VS Code.
@@ -114,12 +116,12 @@ Thay `YOUR_USERNAME`; nếu chưa có Git, tải từ https://git-scm.com/downlo
 ## 7. Checklist kiểm thử sau deploy
 
 - [ ] Mở site trên 2 thiết bị bằng 2 tài khoản khác nhau; cả hai vào Tìm trận.
-- [ ] Cùng 10 câu, cùng thứ tự, chính xác 2 câu mỗi chương, countdown 3 giây rồi 5 phút.
+- [ ] Cùng 30 câu, cùng thứ tự, chính xác 6 câu mỗi chương, countdown 3 giây rồi 20 phút.
 - [ ] Đang thi không hiện đúng/sai, không hiện điểm hay Elo mới. Chọn / đổi đáp án, chuyển câu, đánh dấu.
 - [ ] A nộp sớm → khóa lựa chọn, xem số câu và ô câu đã trả lời của B, không hiện khóa đáp án. B vẫn làm được.
 - [ ] B nộp → hiện điểm, thời gian, đáp án từng câu của hai người, kết quả và Elo.
 - [ ] A, B cùng số câu đúng → người nộp nhanh hơn thắng; nếu cả thời gian ms bằng nhau thì hòa.
-- [ ] Test hết 5 phút khi một hoặc cả hai chưa nộp; đáp án server đã nhận được chấm.
+- [ ] Test hết 20 phút khi một hoặc cả hai chưa nộp; đáp án server đã nhận được chấm.
 - [ ] Refresh một thiết bị giữa trận; câu trả lời vẫn lưu; kiểm tra vị trí khôi phục.
 - [ ] Tắt mạng một thiết bị >30 giây trong khi thiết bị kia vẫn online: server xử thua người mất kết nối. Hai người cùng mất kết nối, trước deadline khi được phát hiện thì hủy không đổi Elo.
 - [ ] Tìm trận mới; Elo và lịch sử đã cập nhật. Test thoát trận có xác nhận.
@@ -127,7 +129,7 @@ Thay `YOUR_USERNAME`; nếu chưa có Git, tải từ https://git-scm.com/downlo
 
 ### Kiểm thử SQL tùy chọn
 
-Tạo một Supabase TEST project riêng, chạy 01 và 02. Tạo hai user test đã xác nhận; lấy UUID ở Authentication → Users. Trong `tests/03_smoke_test.sql`, thay UUID a và b, chạy cả file trong SQL Editor. Script kiểm tra quyền truy cập, queue, cùng đề, 2/chương, không lộ đáp án qua RPC, khóa bài sau nộp, tie-break, Elo chỉ cập nhật một lần và hết giờ. Script rollback; nếu lỗi giữa transaction, chạy `rollback;` trước lần thử tiếp theo. Không chạy khi có người chơi thật. Môi trường tạo mã nguồn không có PostgreSQL/Supabase thật; file này chưa được chạy tại đây.
+Tạo một Supabase TEST project riêng, chạy 01 và 02. Tạo hai user test đã xác nhận; lấy UUID ở Authentication → Users. Trong `tests/03_smoke_test.sql`, thay UUID a và b, chạy cả file trong SQL Editor. Script kiểm tra quyền truy cập, queue, cùng đề, 6/chương, không lộ đáp án qua RPC, khóa bài sau nộp, tie-break, Elo chỉ cập nhật một lần và hết giờ. Script rollback; nếu lỗi giữa transaction, chạy `rollback;` trước lần thử tiếp theo. Không chạy khi có người chơi thật. Môi trường tạo mã nguồn không có PostgreSQL/Supabase thật; file này chưa được chạy tại đây.
 
 ### Kiểm thử giao diện đã thực hiện
 
@@ -135,11 +137,11 @@ Tạo một Supabase TEST project riêng, chạy 01 và 02. Tạo hai user test 
 
 ## 8. Luật và thiết kế backend
 
-- 302 câu đủ điều kiện thi, 2 câu ngẫu nhiên mỗi chương. Tập câu hỏi giống nhau do PostgreSQL chọn một lần cho mỗi trận. Giữ câu có hai đáp án tương đương theo khóa đã trích từ PDF; loại 6 câu dữ liệu lỗi/thiếu.
+- 302 câu đủ điều kiện thi, 6 câu ngẫu nhiên mỗi chương (30 câu/trận). Tập câu hỏi giống nhau do PostgreSQL chọn một lần cho mỗi trận. Giữ câu có hai đáp án tương đương theo khóa đã trích từ PDF; loại 6 câu dữ liệu lỗi/thiếu.
 - Ghép hai user đầu hàng đợi theo thời điểm vào; không phân Elo lúc MVP (đảm bảo ít người vẫn ghép được). Một user có tối đa một active match, một vị trí queue. Chỉ user tham gia mới nhận dữ liệu trận qua RPC.
-- Server dùng clock_timestamp() sau khi khóa giao dịch; deadline = starts_at + 300 giây; thời gian nộp tính theo server, mili giây. Một câu đúng +1, sai/bỏ trống +0. Hết giờ tính thời gian 300000ms. Người có điểm cao hơn thắng, hòa điểm thì so thời gian, hòa cả hai thì draw. Độ trễ mạng có thể ảnh hưởng tới tie-break.
+- Server dùng clock_timestamp() sau khi khóa giao dịch; deadline = starts_at + 1.200 giây; thời gian nộp tính theo server, mili giây. Một câu đúng +1, sai/bỏ trống +0. Hết giờ tính thời gian 1200000ms. Người có điểm cao hơn thắng, hòa điểm thì so thời gian, hòa cả hai thì draw. Độ trễ mạng có thể ảnh hưởng tới tie-break.
 - Server ghi mỗi đáp án ngay lúc nhận, khóa sau nộp, Elo K=32; công thức 1/(1+10^((R_B-R_A)/400)), thắng=1 thua=0 hòa=0. Thay đổi Elo đối thủ là đối dấu để tổng không đổi. Xử lý trong một transaction và chỉ settle nếu status active.
-- Poll 2,5 giây + cập nhật đồng hồ local 250ms. Đóng tab, refresh, mất mạng: dữ liệu lưu server; khôi phục bằng auth session. Nếu mất heartbeat >30 giây và đối phương vẫn online thì xử thua; đồng hồ vẫn chạy. Nếu cả hai chưa nộp và mất heartbeat >30 giây, được phát hiện trước deadline, hủy không đổi Elo. Nếu không có request nào, việc settle được thực hiện ở request tiếp theo; không có worker nền. Nếu cả hai rời đi và lần kiểm tra tiếp theo đã quá deadline, timeout được ưu tiên.
+- Poll 2,5 giây + cập nhật đồng hồ local 250ms. Trong 20 phút có thể phát sinh tối đa khoảng 480 lần polling mỗi người nếu ở trận liên tục. Đóng tab, refresh, mất mạng: dữ liệu lưu server; khôi phục bằng auth session. Nếu mất heartbeat >30 giây và đối phương vẫn online thì xử thua; đồng hồ vẫn chạy. Nếu cả hai chưa nộp và mất heartbeat >30 giây, được phát hiện trước deadline, hủy không đổi Elo. Nếu không có request nào, việc settle được thực hiện ở request tiếp theo; không có worker nền. Nếu cả hai rời đi và lần kiểm tra tiếp theo đã quá deadline, timeout được ưu tiên.
 - Người nộp bài sớm quan sát số câu và vị trí đã trả lời của đối thủ; không xem lựa chọn/đáp án của đối phương cho đến khi trận kết thúc. Khi hoàn thành, có thể xem lại từng câu và lựa chọn cả hai.
 - Leaderboard top 100, history 30 trận, thắng/thua/hòa, chuỗi thắng, tỷ lệ đúng theo chương từ trận hoàn thành/timeout.
 - Chỉ `public.quiz_action` được gọi từ authenticated; bảng nằm trong `quiz_private`; RLS + revoke. Hàm dùng security definer với search_path rỗng và truy vấn bảng đủ schema. Global advisory transaction lock đơn giản, thích hợp nhóm sinh viên nhỏ, không tối ưu khi nhiều nghìn người chơi.
@@ -148,7 +150,7 @@ Tạo một Supabase TEST project riêng, chạy 01 và 02. Tạo hai user test 
 
 1. Vì ôn tập công khai dùng ngân hàng đề cố định, người chơi có thể tìm đáp án trong `practice.html` / PDF hoặc dùng thiết bị khác. **Không thể coi Elo là kết quả chống gian lận tuyệt đối**. `questions.json` không chứa trường đáp án/marks/note, và RPC không trả khóa trước khi trận kết thúc; nhưng đề và đáp án ở chế độ ôn tập vẫn truy cập được. Muốn thi nghiêm túc, cần kho câu hỏi thi đấu riêng không public, ngân hàng lớn, biện pháp chống thông đồng, giới hạn tạo tài khoản và rà soát nội dung.
 2. Giữ nguyên dữ liệu, hình ảnh và chất lượng trích xuất bản cũ; không tái xác minh 308 đáp án trong bản nâng cấp. PDF gốc thiếu câu 13, 14, 160, 161; 6 câu không được chấm vẫn xuất hiện khi luyện tập. Không sửa lỗi ảnh/nội dung vốn có ở nguồn.
-3. Vercel Hobby dùng cá nhân phi thương mại và có quota. Supabase Free có giới hạn DB, egress, Auth; có thể pause khi ít hoạt động khoảng 7 ngày. Không bật gói tính phí nếu bạn không muốn trả tiền. Polling tạo khoảng 120 lần đọc trạng thái/người/trận 5 phút, chưa kể chọn đáp án. Website tải ngân hàng hình khoảng 2,5 MB lần đầu vào đấu trường. Khi nhiều người, theo dõi Usage, cân nhắc Supabase Realtime + worker và rate limit.
+3. Vercel Hobby dùng cá nhân phi thương mại và có quota. Supabase Free có giới hạn DB, egress, Auth; có thể pause khi ít hoạt động khoảng 7 ngày. Không bật gói tính phí nếu bạn không muốn trả tiền. Polling có thể tạo khoảng 480 lần đọc trạng thái/người/trận 20 phút, chưa kể chọn đáp án. Website tải ngân hàng hình khoảng 2,5 MB lần đầu vào đấu trường. Khi nhiều người, theo dõi Usage, cân nhắc Supabase Realtime + worker và rate limit.
 4. Auth dùng thư viện JS CDN; cần Internet và CDN truy cập được. Nếu CDN lỗi, ôn tập vẫn chạy; có thể self-host thư viện đã pin version khi triển khai lâu dài. Chưa có CAPTCHA, MFA người chơi, quản trị viên chuyên dụng, khôi phục mật khẩu UI hoặc chống smurf. Có thể bật CAPTCHA trong Auth sau khi tích hợp frontend tương ứng. Tên hiển thị không bắt buộc duy nhất.
 5. Không deploy SQL/README/tests dưới public root. Không ghi secret vào config. Không bật quyền trực tiếp cho các bảng để sửa lỗi RPC. Backup DB trước khi sửa schema trên project đã có người chơi.
 
@@ -168,3 +170,16 @@ Tạo một Supabase TEST project riêng, chạy 01 và 02. Tạo hai user test 
 | Supabase paused | Resume project trong dashboard |
 
 Tài liệu chính thức: https://vercel.com/docs/plans/hobby ; https://vercel.com/docs/limits ; https://supabase.com/pricing ; https://supabase.com/docs/guides/database/functions ; https://supabase.com/docs/guides/getting-started/api-keys ; https://supabase.com/docs/guides/auth/passwords .
+
+
+## 11. Nâng cấp luật thi đấu lên 30 câu / 20 phút (database đã cài từ V2)
+
+Nếu bạn đã cài Supabase theo V2, **không chạy lại** `01_schema.sql` hoặc `02_questions.sql`. Khi không có trận đang diễn ra và hàng chờ đã trống:
+
+1. Mở Supabase → SQL Editor → New Query.
+2. Chạy toàn bộ `supabase/05_upgrade_arena_30_questions_20_minutes.sql` đúng một lần.
+3. Migration giữ các trận cũ 10 câu trong lịch sử; các trận mới sẽ có 30 câu, 6 câu mỗi chương, 20 phút.
+4. Cập nhật frontend bằng cách thay các file trong `site` (giữ nguyên `site/config.js` đang chứa Project URL và Publishable Key).
+5. Commit và push để Vercel tự deploy.
+
+Kiểm thử: `tests/03_smoke_test.sql` đã được cập nhật để xác minh mỗi chương có đúng 6 câu và backend tạo 30 câu. `tests/ui_mock.py` mô phỏng giao diện 30 câu / 20 phút, không thay thế kiểm thử trên Supabase thật.

@@ -18,7 +18,7 @@ create table if not exists quiz_private.queue (
  joined_at timestamptz not null, seen_at timestamptz not null
 );
 create table if not exists quiz_private.matches (
- id uuid primary key default gen_random_uuid(), ids integer[] not null check(cardinality(ids)=10),
+ id uuid primary key default gen_random_uuid(), ids integer[] not null check(cardinality(ids) in (10,30)),
  starts_at timestamptz not null, deadline timestamptz not null,
  status text not null default 'active' check(status in ('active','finished','cancelled')),
  winner uuid, reason text, ended_at timestamptz
@@ -53,7 +53,7 @@ begin
  else
   update quiz_private.members x set submitted_at=coalesce(x.submitted_at,least(t,m.deadline)),
    score=(select count(*) from quiz_private.questions q where q.id=any(m.ids) and (x.answers->>q.id::text)=any(q.correct)),
-   elapsed_ms=greatest(0,least(300000,floor(extract(epoch from (coalesce(x.submitted_at,least(t,m.deadline))-m.starts_at))*1000)::integer))
+   elapsed_ms=greatest(0,least(1200000,floor(extract(epoch from (coalesce(x.submitted_at,least(t,m.deadline))-m.starts_at))*1000)::integer))
    where x.match_id=mid;
   select * into a from quiz_private.members where match_id=mid order by uid limit 1;
   select * into b from quiz_private.members where match_id=mid and uid<>a.uid;
@@ -128,12 +128,12 @@ begin
    end if;
   end if;
  elsif p_action='join' then
-  if (select count(*) from quiz_private.questions)<10 or exists(select 1 from generate_series(1,5) as g(ch) where (select count(*) from quiz_private.questions q where q.chapter=g.ch)<2) then raise exception 'Ngân hàng chưa được nạp đủ'; end if;
+  if (select count(*) from quiz_private.questions)<30 or exists(select 1 from generate_series(1,5) as g(ch) where (select count(*) from quiz_private.questions q where q.chapter=g.ch)<6) then raise exception 'Ngân hàng chưa đủ 30 câu: cần ít nhất 6 câu mỗi chương'; end if;
   insert into quiz_private.queue(uid,joined_at,seen_at) values(u,t,t) on conflict(uid) do update set seen_at=t;
   select q.uid into other_uid from quiz_private.queue q join quiz_private.profiles pr on pr.id=q.uid where q.uid<>u and pr.active_match is null order by q.joined_at limit 1;
   if other_uid is not null then
-   select array_agg(s.id order by random()) into ids from generate_series(1,5) as g(ch) cross join lateral (select id from quiz_private.questions where chapter=g.ch order by random() limit 2) s;
-   insert into quiz_private.matches(ids,starts_at,deadline) values(ids,t+interval '3 seconds',t+interval '303 seconds') returning id into mid;
+   select array_agg(s.id order by random()) into ids from generate_series(1,5) as g(ch) cross join lateral (select id from quiz_private.questions where chapter=g.ch order by random() limit 6) s;
+   insert into quiz_private.matches(ids,starts_at,deadline) values(ids,t+interval '3 seconds',t+interval '1203 seconds') returning id into mid;
    insert into quiz_private.members(match_id,uid,name,elo_before,last_seen) select mid,id,name,elo,t from quiz_private.profiles where id in (u,other_uid);
    update quiz_private.profiles set active_match=mid,last_match=mid where id in (u,other_uid);
    delete from quiz_private.queue where uid in (u,other_uid);
