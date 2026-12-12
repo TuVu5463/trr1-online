@@ -52,7 +52,13 @@ module.exports=async(req,res)=>{
  return res.status(200).json(result);
  }catch(e){
   if(stage==='auth')return fail(503,'Không kết nối được dịch vụ xác thực. Thử lại sau ít giây.','AUTH_NETWORK');
-  if(stage==='judge')return fail(503,'Máy chấm tạm lỗi.','JUDGE');
+  if(stage==='judge'){
+   const cause=/^[A-Z0-9_]{2,52}$/.test(e.code||'')?e.code:'UNKNOWN';
+   const kind=({TRR_FILES:'JUDGE_FILES',TRR_COMPILER:'JUDGE_COMPILER',ERR_WORKER_OUT_OF_MEMORY:'JUDGE_MEMORY',ERR_WORKER_INIT_FAILED:'JUDGE_INIT',MODULE_NOT_FOUND:'JUDGE_MODULE',TRR_EXIT:'JUDGE_EXIT',ENOENT:'JUDGE_FILES',EAGAIN:'JUDGE_BUSY'})[cause]||'JUDGE_RUNTIME';
+   console.error('trr-judge',{requestId,problem:id,cause,missing:e.missing,exitCode:e.exitCode,exception:e.name,node:process.version});
+   const msg=kind==='JUDGE_FILES'?'Máy chấm thiếu tài nguyên. Admin xem mục missing trong Logs.':kind==='JUDGE_MEMORY'?'Worker vượt bộ nhớ.':'Máy chấm gặp lỗi. Gửi mã này cho quản trị viên.';
+   return fail(503,msg,kind);
+  }
   if(stage==='reserve'){
    if(e.upstream===401)return fail(503,'Khóa máy chấm bị từ chối. Kiểm tra project và khóa server.','RPC_KEY',401);
    if(e.upstream===403)return fail(503,'Không đủ quyền gọi trr_grade. Kiểm tra vai trò và quyền EXECUTE.','RPC_PERMISSION',403);
