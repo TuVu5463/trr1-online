@@ -54,11 +54,35 @@
  window.grading=true;
  const ctrl=request=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),58000);
  try{
- const token=(await db.auth.getSession()).data.session?.access_token;
- const r=await fetch('/api/grade',{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({match:mid,id,code})});
- if(!r.headers.get('content-type')?.includes('application/json'))throw Error('Thiếu API /api/grade. Kiểm tra deployment Vercel.');
- const d=await r.json();
- if(!r.ok)throw Error(d.error||'Lỗi chấm');
+ const owner=user?.id;
+ const sessionOf=async refresh=>{
+  const {data,error}=await (refresh?db.auth.refreshSession():db.auth.getSession());
+  if(error)throw Error(error.status===429?'Đăng nhập tạm bị giới hạn. Hãy đợi trước khi thử lại.':'Không lấy được phiên. Hãy lưu mã và kiểm tra kết nối hoặc đăng nhập lại.');
+  const s=data?.session;
+  if(!s?.access_token||!owner||s.user?.id!==owner)throw Error('Phiên đăng nhập đã thay đổi. Hãy lưu mã và kiểm tra tài khoản.');
+  return s;
+ };
+ const submit=async session=>{
+  if(current!==mid||state?.phase!=='active'||state.mine.submitted||user?.id!==owner||ctrl.signal.aborted)throw Error('Phiên hoặc trận đã thay đổi.');
+  const r=await fetch('/api/grade',{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({match:mid,id,code})});
+  if(!r.headers.get('content-type')?.includes('application/json'))throw Error('Máy chấm trả HTTP '+r.status+'. Kiểm tra Vercel.');
+  return {r,d:await r.json()};
+ };
+ const session=await sessionOf(false);
+ let {r,d}=await submit(session);
+ // Only retry a rejection before the grading slot was reserved.
+ if(r.status===401&&d.kind==='SESSION'){
+  const latest=await sessionOf(false);
+  const fresh=latest.access_token!==session.access_token?latest:await sessionOf(true);
+  ({r,d}=await submit(fresh));
+ }
+ if(!r.ok){
+  if(d.kind==='RESERVATION'){
+   if(state?.mine?.submitted||state?.phase!=='active'||Date.now()+offset>=Date.parse(state.deadline))d.error='Trận đã khóa.';
+   else if(state.code_ac?.includes(id))d.error='Bài đã được tính điểm.';
+  }
+  throw Error((d.error||'Lỗi chấm')+' ['+r.status+' · '+(d.kind||'API')+' · '+(d.requestId||'')+']');
+ }
  if(current===mid)send(id,{verdict:d.verdict,detail:(d.passed??0)+' test đúng. '+(d.detail||'')});
  }catch(err){if(current===mid)send(id,{verdict:'Chưa xác nhận',detail:err.message})}
  finally{clearTimeout(timeout);if(request===ctrl){window.grading=false;request=null;act('state')}}
