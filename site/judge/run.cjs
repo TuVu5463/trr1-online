@@ -10,6 +10,7 @@ globalThis.fetch=async url=>{
 const tests=JSON.parse(read(workerData.id+'.json'));
 const extra=JSON.parse(fs.readFileSync(path.join(root,'../api/_hidden',workerData.id+'.json'),'utf8'));
 tests.push(...extra);
+const check=require(path.join(root,"checker.js"));
 const lines=s=>s.trim().split('\n').map(t=>t.trim().replace(/\s+/g,' ')).join('\n');
 let passed=0,ended=false;
 globalThis.postMessage=d=>{
@@ -18,7 +19,7 @@ globalThis.postMessage=d=>{
  let verdict=d.err;
  if(d.i!=null&&!verdict){
  if(d.ms>2000)verdict='TLE';
- else if(lines(d.out)!==lines(tests[d.i][1]))verdict='WA';
+ else if(check(workerData.id,...tests[d.i],d.out))verdict='WA';
  else passed++;
  }
  if(d.done)verdict=passed===tests.length?'AC':'RE';

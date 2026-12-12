@@ -53,7 +53,7 @@ const bank=[
   "group": "Cái túi 0/1",
   "desc": "Chọn mỗi vật tối đa một lần để tổng giá trị lớn nhất, tổng trọng lượng không vượt V. Có thể chọn rỗng. Hãy thử duyệt tất cả phương án khả thi.",
   "inp": "Dòng đầu n V. Tiếp theo n dòng wᵢ cᵢ (trọng lượng, giá trị). 1 ≤ V ≤ 500, 1 ≤ wᵢ, cᵢ ≤ 1000. 1 ≤ n ≤ 20. Mọi dữ liệu đều nguyên.",
-  "out": "In tổng giá trị lớn nhất."
+  "out": "In tổng giá trị lớn nhất. Dòng 2 in n số 0/1 theo thứ tự vật ban đầu, 1 là chọn, cách nhau bằng dấu cách. Chấp nhận mọi phương án tối ưu."
  },
  {
   "id": "TRR008",
@@ -61,7 +61,7 @@ const bank=[
   "group": "Cái túi 0/1",
   "desc": "Chọn mỗi vật tối đa một lần để tổng giá trị lớn nhất, tổng trọng lượng không vượt V. Có thể chọn rỗng. Dùng nhánh cận. Ưu tiên tỷ lệ giá trị/trọng lượng cao, chặn trên bằng túi phân số.",
   "inp": "Dòng đầu n V. Tiếp theo n dòng wᵢ cᵢ (trọng lượng, giá trị). 1 ≤ V ≤ 500, 1 ≤ wᵢ, cᵢ ≤ 1000. 1 ≤ n ≤ 60. Mọi dữ liệu đều nguyên.",
-  "out": "In tổng giá trị lớn nhất."
+  "out": "In tổng giá trị lớn nhất. Dòng 2 in n số 0/1 theo thứ tự vật ban đầu, 1 là chọn, cách nhau bằng dấu cách. Chấp nhận mọi phương án tối ưu."
  },
  {
   "id": "TRR009",
@@ -77,7 +77,7 @@ const bank=[
   "group": "Cái túi 0/1",
   "desc": "Chọn mỗi vật tối đa một lần để tổng giá trị lớn nhất, tổng trọng lượng không vượt V. Có thể chọn rỗng. Hai phương án khác nhau nếu khác tập chỉ số vật đã chọn.",
   "inp": "Dòng đầu n V. Tiếp theo n dòng wᵢ cᵢ (trọng lượng, giá trị). 1 ≤ V ≤ 500, 1 ≤ wᵢ, cᵢ ≤ 1000. 1 ≤ n ≤ 20. Mọi dữ liệu đều nguyên.",
-  "out": "In tổng giá trị lớn nhất. Dòng thứ hai in số phương án tối ưu."
+  "out": "In tổng giá trị lớn nhất. Dòng 2 in n số 0/1 theo thứ tự vật ban đầu, 1 là chọn, cách nhau bằng dấu cách. Chấp nhận mọi phương án tối ưu. Dòng 3 in số phương án tối ưu."
  },
  {
   "id": "TRR011",
@@ -85,7 +85,7 @@ const bank=[
   "group": "Người đi du lịch",
   "desc": "Từ thành phố 1, qua mỗi thành phố khác đúng một lần rồi về 1 với tổng chi phí nhỏ nhất. Chi phí có thể bất đối xứng. Hãy thử duyệt tất cả phương án khả thi.",
   "inp": "Dòng đầu n. Tiếp theo n dòng, mỗi dòng n chi phí từ i đến j. Đường chéo bằng 0, các giá trị khác từ 1 đến 200. 2 ≤ n ≤ 10. Mọi dữ liệu đều nguyên.",
-  "out": "In chi phí nhỏ nhất."
+  "out": "In chi phí nhỏ nhất. Dòng 2 in n+1 thành phố gồm cả hai đầu 1, cách nhau bằng dấu cách. Chấp nhận mọi phương án tối ưu."
  },
  {
   "id": "TRR012",
@@ -93,7 +93,7 @@ const bank=[
   "group": "Người đi du lịch",
   "desc": "Từ thành phố 1, qua mỗi thành phố khác đúng một lần rồi về 1 với tổng chi phí nhỏ nhất. Chi phí có thể bất đối xứng. Dùng nhánh cận. Thử cạnh rẻ trước, chặn dưới bằng số cạnh còn thiếu nhân cạnh rẻ nhất ngoài đường chéo.",
   "inp": "Dòng đầu n. Tiếp theo n dòng, mỗi dòng n chi phí từ i đến j. Đường chéo bằng 0, các giá trị khác từ 1 đến 200. 2 ≤ n ≤ 16. Mọi dữ liệu đều nguyên.",
-  "out": "In chi phí nhỏ nhất."
+  "out": "In chi phí nhỏ nhất. Dòng 2 in n+1 thành phố gồm cả hai đầu 1, cách nhau bằng dấu cách. Chấp nhận mọi phương án tối ưu."
  },
  {
   "id": "TRR013",
@@ -109,7 +109,7 @@ const bank=[
   "group": "Người đi du lịch",
   "desc": "Từ thành phố 1, qua mỗi thành phố khác đúng một lần rồi về 1 với tổng chi phí nhỏ nhất. Chi phí có thể bất đối xứng. Hai phương án khác nhau nếu khác thứ tự thăm. Hai chiều ngược nhau tính riêng nếu dãy khác nhau.",
   "inp": "Dòng đầu n. Tiếp theo n dòng, mỗi dòng n chi phí từ i đến j. Đường chéo bằng 0, các giá trị khác từ 1 đến 200. 2 ≤ n ≤ 10. Mọi dữ liệu đều nguyên.",
-  "out": "In chi phí nhỏ nhất. Dòng thứ hai in số phương án tối ưu."
+  "out": "In chi phí nhỏ nhất. Dòng 2 in n+1 thành phố gồm cả hai đầu 1, cách nhau bằng dấu cách. Chấp nhận mọi phương án tối ưu. Dòng 3 in số phương án tối ưu."
  },
  {
   "id": "TRR015",
@@ -117,7 +117,7 @@ const bank=[
   "group": "Phân việc",
   "desc": "Giao mỗi người đúng một việc, mỗi việc cho đúng một người sao cho tổng chi phí nhỏ nhất. Hãy thử duyệt tất cả phương án khả thi.",
   "inp": "Dòng đầu n. Tiếp theo n dòng, mỗi dòng n chi phí từ 1 đến 200. Hàng i là người i, cột j là việc j. 1 ≤ n ≤ 9. Mọi dữ liệu đều nguyên.",
-  "out": "In chi phí nhỏ nhất."
+  "out": "In chi phí nhỏ nhất. Dòng 2 in n chỉ số việc theo thứ tự người 1 đến n, cách nhau bằng dấu cách. Chấp nhận mọi phương án tối ưu."
  },
  {
   "id": "TRR016",
@@ -125,7 +125,7 @@ const bank=[
   "group": "Phân việc",
   "desc": "Giao mỗi người đúng một việc, mỗi việc cho đúng một người sao cho tổng chi phí nhỏ nhất. Dùng nhánh cận. Thử việc rẻ trước, chặn dưới bằng tổng cực tiểu các hàng chưa giao.",
   "inp": "Dòng đầu n. Tiếp theo n dòng, mỗi dòng n chi phí từ 1 đến 200. Hàng i là người i, cột j là việc j. 1 ≤ n ≤ 16. Mọi dữ liệu đều nguyên.",
-  "out": "In chi phí nhỏ nhất."
+  "out": "In chi phí nhỏ nhất. Dòng 2 in n chỉ số việc theo thứ tự người 1 đến n, cách nhau bằng dấu cách. Chấp nhận mọi phương án tối ưu."
  },
  {
   "id": "TRR017",
@@ -141,7 +141,7 @@ const bank=[
   "group": "Phân việc",
   "desc": "Giao mỗi người đúng một việc, mỗi việc cho đúng một người sao cho tổng chi phí nhỏ nhất. Hai phương án khác nhau nếu khác việc của ít nhất một người.",
   "inp": "Dòng đầu n. Tiếp theo n dòng, mỗi dòng n chi phí từ 1 đến 200. Hàng i là người i, cột j là việc j. 1 ≤ n ≤ 9. Mọi dữ liệu đều nguyên.",
-  "out": "In chi phí nhỏ nhất. Dòng thứ hai in số phương án tối ưu."
+  "out": "In chi phí nhỏ nhất. Dòng 2 in n chỉ số việc theo thứ tự người 1 đến n, cách nhau bằng dấu cách. Chấp nhận mọi phương án tối ưu. Dòng 3 in số phương án tối ưu."
  },
  {
   "id": "TRR019",
@@ -149,7 +149,7 @@ const bank=[
   "group": "Cái túi 0/1",
   "desc": "Chọn mỗi vật tối đa một lần, tổng trọng lượng không vượt V. Tối đa hóa tổng giá trị. Phải chọn đúng k vật khác nhau. k có thể bằng 0.",
   "inp": "Dòng đầu n V k. Tiếp theo n dòng wᵢ cᵢ (trọng lượng, giá trị), từ 1 đến 20. 1 ≤ V ≤ 100. 1 ≤ n ≤ 14. 0 ≤ k ≤ n. Các số đều nguyên, chỉ số tính từ 1.",
-  "out": "In một số nguyên là giá trị tối ưu. Nếu không tồn tại phương án hợp lệ, in -1."
+  "out": "Nếu vô nghiệm, chỉ in -1. Nếu có nghiệm, dòng 1 in giá trị tối ưu. Dòng 2 in n số 0/1 theo thứ tự vật ban đầu, 1 là chọn, cách nhau bằng dấu cách. Chấp nhận mọi phương án tối ưu."
  },
  {
   "id": "TRR020",
@@ -157,7 +157,7 @@ const bank=[
   "group": "Cái túi 0/1",
   "desc": "Chọn mỗi vật tối đa một lần, tổng trọng lượng không vượt V. Tối đa hóa tổng giá trị. Không được cùng chọn hai vật mang chỉ số a và b. Có thể chọn rỗng.",
   "inp": "Dòng đầu n V a b. Tiếp theo n dòng wᵢ cᵢ (trọng lượng, giá trị), từ 1 đến 20. 1 ≤ V ≤ 100. 2 ≤ n ≤ 14. 1 ≤ a, b ≤ n, a ≠ b. Các số đều nguyên, chỉ số tính từ 1.",
-  "out": "In một số nguyên là giá trị tối ưu. Nếu không tồn tại phương án hợp lệ, in -1."
+  "out": "Nếu vô nghiệm, chỉ in -1. Nếu có nghiệm, dòng 1 in giá trị tối ưu. Dòng 2 in n số 0/1 theo thứ tự vật ban đầu, 1 là chọn, cách nhau bằng dấu cách. Chấp nhận mọi phương án tối ưu."
  },
  {
   "id": "TRR021",
@@ -165,7 +165,7 @@ const bank=[
   "group": "Người đi du lịch",
   "desc": "Xuất phát từ 1, thăm mỗi thành phố khác đúng một lần rồi về 1. Tối thiểu hóa chi phí trên đồ thị có hướng. Phải thăm a trước b, không nhất thiết liên tiếp.",
   "inp": "Dòng đầu n a b. Tiếp theo n hàng, mỗi hàng n chi phí từ i tới j. Đường chéo 0. Cạnh có thật từ 1 đến 30. 3 ≤ n ≤ 8. 2 ≤ a, b ≤ n, a ≠ b. Các số đều nguyên, chỉ số tính từ 1.",
-  "out": "In một số nguyên là giá trị tối ưu. Nếu không tồn tại phương án hợp lệ, in -1."
+  "out": "Nếu vô nghiệm, chỉ in -1. Nếu có nghiệm, dòng 1 in giá trị tối ưu. Dòng 2 in n+1 thành phố gồm cả hai đầu 1, cách nhau bằng dấu cách. Chấp nhận mọi phương án tối ưu."
  },
  {
   "id": "TRR022",
@@ -173,7 +173,7 @@ const bank=[
   "group": "Người đi du lịch",
   "desc": "Xuất phát từ 1, thăm mỗi thành phố khác đúng một lần rồi về 1. Tối thiểu hóa chi phí trên đồ thị có hướng. Chi phí −1 biểu thị cạnh không tồn tại, kể cả cạnh trở về 1.",
   "inp": "Dòng đầu n. Tiếp theo n hàng, mỗi hàng n chi phí từ i tới j. Đường chéo 0. Cạnh có thật từ 1 đến 30. 2 ≤ n ≤ 8.  Các số đều nguyên, chỉ số tính từ 1.",
-  "out": "In một số nguyên là giá trị tối ưu. Nếu không tồn tại phương án hợp lệ, in -1."
+  "out": "Nếu vô nghiệm, chỉ in -1. Nếu có nghiệm, dòng 1 in giá trị tối ưu. Dòng 2 in n+1 thành phố gồm cả hai đầu 1, cách nhau bằng dấu cách. Chấp nhận mọi phương án tối ưu."
  },
  {
   "id": "TRR023",
@@ -181,7 +181,7 @@ const bank=[
   "group": "Phân việc",
   "desc": "Giao mỗi người đúng một việc, mỗi việc đúng một người. Tối thiểu hóa tổng chi phí. Chi phí −1 nghĩa là người i không thể nhận việc j.",
   "inp": "Dòng đầu n. Tiếp theo n hàng, mỗi hàng n chi phí của người i làm việc j. Việc hợp lệ có chi phí 1 đến 30. 1 ≤ n ≤ 8.  Các số đều nguyên, chỉ số tính từ 1.",
-  "out": "In một số nguyên là giá trị tối ưu. Nếu không tồn tại phương án hợp lệ, in -1."
+  "out": "Nếu vô nghiệm, chỉ in -1. Nếu có nghiệm, dòng 1 in giá trị tối ưu. Dòng 2 in n chỉ số việc theo thứ tự người 1 đến n, cách nhau bằng dấu cách. Chấp nhận mọi phương án tối ưu."
  },
  {
   "id": "TRR024",
@@ -189,6 +189,6 @@ const bank=[
   "group": "Phân việc",
   "desc": "Giao mỗi người đúng một việc, mỗi việc đúng một người. Tối thiểu hóa tổng chi phí. Đúng k người i phải được giao việc i. Những người khác đều phải đổi việc.",
   "inp": "Dòng đầu n k. Tiếp theo n hàng, mỗi hàng n chi phí của người i làm việc j. Việc hợp lệ có chi phí 1 đến 30. 1 ≤ n ≤ 8. 0 ≤ k ≤ n. Các số đều nguyên, chỉ số tính từ 1.",
-  "out": "In một số nguyên là giá trị tối ưu. Nếu không tồn tại phương án hợp lệ, in -1."
+  "out": "Nếu vô nghiệm, chỉ in -1. Nếu có nghiệm, dòng 1 in giá trị tối ưu. Dòng 2 in n chỉ số việc theo thứ tự người 1 đến n, cách nhau bằng dấu cách. Chấp nhận mọi phương án tối ưu."
  }
 ]

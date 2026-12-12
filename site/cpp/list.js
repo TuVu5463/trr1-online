@@ -5,7 +5,7 @@ function draw(){
  const data=bank.map((p,i)=>{
  let s={};try{s=JSON.parse(localStorage.getItem('cpp1.'+p.id))||{}}catch{}
  const level=i<4?'Dễ':[8,12,16,21,22,24].includes(i+1)?'Khó':'Vừa';
- return {...p,level,status:s.ac?'Đã giải':s.code||s.last?'Đang làm':'Chưa làm'}
+ return {...p,level,status:(s.ac&&(i<6||s.planVersion))?'Đã giải':s.code||s.last?'Đang làm':'Chưa làm'}
  });
  const ac=data.filter(p=>p.status==='Đã giải').length;
  $('stat').textContent=ac+' / '+bank.length+' bài đã giải';document.querySelector('progress').value=ac;
@@ -17,7 +17,7 @@ function draw(){
  $('random').onclick=()=>location.href='solve.html#'+shown[Math.floor(Math.random()*shown.length)].id;
  $('rows').replaceChildren(...shown.map(p=>{
  const a=document.createElement('a');a.href='solve.html#'+p.id;a.className='row';
- a.innerHTML='<span class="'+(p.status==='Đã giải'?'pass':'')+'">'+(p.status==='Đã giải'?'✓ ':'')+p.status+'</span><code>'+p.id+'</code><strong>'+p.name+'</strong><span>'+p.group+'</span><span class="lvl '+(p.level==='Dễ'?'easy':p.level==='Khó'?'hard':'')+'">'+p.level+'</span>';return a
+ a.innerHTML='<span class="'+(p.status==='Đã giải'?'pass':'')+'">'+(p.status==='Đã giải'?'✓ ':'')+p.status+'</span><code>'+p.id+'</code><strong>'+p.name+'</strong><span class="tag g'+topics.indexOf(p.group)+'">'+p.group+'</span><span class="lvl '+(p.level==='Dễ'?'easy':p.level==='Khó'?'hard':'')+'">'+p.level+'</span>';return a
  }));
  if(!shown.length)$('rows').innerHTML='<p style="padding:24px">Không có bài phù hợp. Hãy đổi bộ lọc hoặc từ khóa.</p>';
 }

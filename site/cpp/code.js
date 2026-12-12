@@ -9,10 +9,10 @@ theme();new MutationObserver(theme).observe(document.documentElement,{attributes
 const starter='#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    \n    return 0;\n}\n';
 let accepted=false;let pos,tests,worker,timer,busy=false,loading=false;
 const mem={};
-function read(id){try{return JSON.parse(localStorage.getItem(prefix+id))||mem[id]||{}}catch{return mem[id]||{}}}
+function read(id){try{let v=JSON.parse(localStorage.getItem(prefix+id))||mem[id]||{};return +id.slice(3)>=7&&!v.planVersion?{code:v.code}:v}catch{return mem[id]||{}}}
 function save(change){
  const id=bank[pos].id;
- mem[id]={...read(id),...change};
+ mem[id]={...read(id),planVersion:1,...change};
  try{localStorage.setItem(prefix+id,JSON.stringify(mem[id]));$('saved').textContent='Đã lưu trên máy'}
  catch{$('saved').textContent='Không lưu được trên máy'}
 }
@@ -87,9 +87,8 @@ function judge(submit){
  if(d.done)return finish('AC',current+'/'+tests.length+' test đúng.\nChậm nhất '+peak+' ms.');
  if(d.ms>2000)return timeout();
  if(!submit)return finish('Đã chạy',d.out+(d.detail?'\n'+d.detail:'')||'(Không có output)');
- const got=lines(d.out),want=lines(tests[current][1]);
- let k=0;while(k<want.length&&got[k]===want[k])k++;
- if(k<Math.max(want.length,got.length))return finish('WA','Test '+(current+1)+' · dòng '+(k+1)+'\nCần: '+(want[k]??'(hết)')+'\nNhận: '+(got[k]?.slice(0,300)??'(thiếu)')+'\nInput:\n'+inputs[current]);
+ const why=checkOutput(bank[pos].id,...tests[current],d.out);
+ if(why)return finish('WA','Test '+(current+1)+' · '+why+'\nInput:\n'+inputs[current]+'\nVí dụ đáp án:\n'+tests[current][1].slice(0,500)+'\nBạn in:\n'+d.out.slice(0,500));
  peak=Math.max(d.ms,peak);current++;
  };
  w.postMessage({inputs,code})

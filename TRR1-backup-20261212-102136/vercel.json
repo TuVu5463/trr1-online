@@ -1,0 +1,34 @@
+{
+  "framework": null,
+  "cleanUrls": false,
+  "headers": [
+    {
+      "source": "/config.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/grade.js": {
+      "maxDuration": 60,
+      "includeFiles": "{cpp/**,judge/**,api/_hidden/**}"
+    }
+  }
+}
